@@ -1,11 +1,11 @@
-import { retry } from "./retry";
+import { retry } from "./index";
 
 describe("retry", () => {
   let counter = 0;
   const delay: number = 5;
   const timeout: number = 50;
   const result: string = "Test";
-  const errorMessage = "Error";
+  const errorMessage = "Callback failed";
   const mock = (returnValue: string, resolveAfter: number = 0): string => {
     if (counter < resolveAfter) {
       counter++;
@@ -15,6 +15,10 @@ describe("retry", () => {
   };
   beforeEach(() => {
     counter = 0;
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
   });
   test("it return the expected value immediately", async () => {
     const callback = jest.fn(mock);
@@ -31,9 +35,10 @@ describe("retry", () => {
 
     const retriedCallback = retry(callback, { delay });
 
-    const value = await retriedCallback(result, retries);
+    const response = retriedCallback(result, retries);
+    await jest.advanceTimersByTimeAsync(delay * retries);
 
-    expect(value).toEqual(result);
+    await expect(response).resolves.toEqual(result);
     expect(callback).toHaveBeenCalledTimes(retries + 1);
   });
   test("it throws an error if it keeps receiving errors within the set timeout", async () => {
@@ -42,25 +47,33 @@ describe("retry", () => {
 
     const retriedCallback = retry(callback, { delay, timeout });
 
-    try {
-      await retriedCallback(result, retries);
-    } catch (error) {
-      expect((error as Error).message).toEqual(errorMessage);
-    }
+    const response = expect(retriedCallback(result, retries)).rejects.toThrow(errorMessage);
+    await jest.advanceTimersByTimeAsync(timeout);
+    await response;
   });
-  test("it throws an error if it the return value doesn't get validated", async () => {
+  test("it rejects if the return value never passes validation", async () => {
     const callback = jest.fn(mock);
     const validate = jest.fn().mockReturnValue(false);
     const retries: number = 0;
 
     const retriedCallback = retry(callback, { delay, timeout, validate });
 
-    try {
-      await retriedCallback(result, retries);
-    } catch (error) {
-      expect((error as Error).message).toEqual(`Timeout Error: ${timeout}ms passed without a valid response`);
-    }
+    const response = expect(retriedCallback(result, retries)).rejects.toThrow(
+      `Timeout Error: ${timeout}ms passed without a valid response`,
+    );
+    await jest.advanceTimersByTimeAsync(timeout);
+    await response;
 
     expect(validate).toHaveBeenCalledWith(result);
+  });
+  test("reports a timeout if the callback rejects without an Error", async () => {
+    const callback = jest.fn<Promise<string>, []>().mockRejectedValue(errorMessage);
+    const retriedCallback = retry(callback, { delay, timeout });
+
+    const response = expect(retriedCallback()).rejects.toThrow(
+      `Timeout Error: ${timeout}ms passed without a valid response`,
+    );
+    await jest.advanceTimersByTimeAsync(timeout);
+    await response;
   });
 });

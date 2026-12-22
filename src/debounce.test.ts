@@ -1,5 +1,4 @@
-import { debounce } from "./debounce";
-import { TimingFunctionsParamsBehaviour } from "./types";
+import { debounce, TimingFunctionsParamsBehaviour } from "./index";
 
 describe("debounce", () => {
   const mock = (value: number) => {
@@ -88,5 +87,10 @@ describe("debounce", () => {
     jest.advanceTimersByTime(200);
 
     expect(callback).toHaveBeenCalledWith(3);
+  });
+  test("requires an aggregator when aggregating parameters", () => {
+    expect(() => debounce(mock, { delay: 200, behaviour: TimingFunctionsParamsBehaviour.Aggregate })).toThrow(
+      "You need to specify an aggregator function",
+    );
   });
 });

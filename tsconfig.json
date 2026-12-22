@@ -4,14 +4,11 @@
     "target": "esnext",
     "lib": ["dom", "dom.iterable", "esnext"],
     "types": ["jest"],
-    "declaration": true,
-    "outDir": "./dist",
     "noImplicitAny": true,
     "esModuleInterop": true,
-    "emitDeclarationOnly": false,
     "forceConsistentCasingInFileNames": true,
     "module": "esnext",
-    "moduleResolution": "node"
+    "moduleResolution": "bundler"
   },
   "include": ["src"],
   "exclude": ["node_modules"]

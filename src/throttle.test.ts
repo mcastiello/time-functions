@@ -1,5 +1,4 @@
-import { throttle } from "./throttle";
-import { TimingFunctionsParamsBehaviour } from "./types";
+import { throttle, TimingFunctionsParamsBehaviour } from "./index";
 
 describe("throttle", () => {
   const mock = (value: number) => {
@@ -104,5 +103,10 @@ describe("throttle", () => {
     throttled(4);
 
     expect(callback).toHaveBeenCalledWith(9);
+  });
+  test("requires an aggregator when aggregating parameters", () => {
+    expect(() => throttle(mock, { delay: 200, behaviour: TimingFunctionsParamsBehaviour.Aggregate })).toThrow(
+      "You need to specify an aggregator function",
+    );
   });
 });
