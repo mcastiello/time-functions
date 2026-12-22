@@ -1,0 +1,6 @@
+packages:
+  - '.'
+
+allowBuilds:
+  # The watcher uses prebuilt binaries. Its install script only builds from source.
+  '@parcel/watcher': false

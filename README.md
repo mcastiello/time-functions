@@ -2,9 +2,22 @@
 A collection of functions that can be used to simplify the asynchronous execution of your code.
 
 ### Install
-`yarn add @mcastiello/time-functions`
+`pnpm add @mcastiello/time-functions`
 
 `npm install @mcastiello/time-functions`
+
+### Development
+
+Use Node.js 24 and the pnpm version pinned in `package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test
+pnpm quality:check
+```
+
+Run `pnpm quality:fix` to apply ESLint's formatting fixes.
 
 ## Functions
 
